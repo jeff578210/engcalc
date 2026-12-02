@@ -1,0 +1,15 @@
+{
+  "name": "engcalc-api",
+  "version": "1.0.0",
+  "description": "工程計算器雲端 API(Azure Functions + Cosmos DB)",
+  "main": "src/functions/*.js",
+  "private": true,
+  "scripts": {
+    "start": "func start",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@azure/cosmos": "^4.1.1",
+    "@azure/functions": "^4.5.1"
+  }
+}

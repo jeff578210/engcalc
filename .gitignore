@@ -1,0 +1,15 @@
+# 桌面版產物與本機資料
+*.exe
+工程紀錄.json
+工程紀錄.json.tmp
+__pycache__/
+build/
+dist/
+*.spec
+
+# 本機工具設定
+.claude/
+
+# API
+api/node_modules/
+api/local.settings.json

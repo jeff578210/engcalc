@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>工程計算器</title>
+  <meta name="description" content="輸入工程噸數、單價與台工/外勞時數,計算台工每工金額">
+  <meta name="theme-color" content="#1a5fb4">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="工程計算器">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <h1>工程計算器</h1>
+    <button id="syncStatus" class="status" type="button" title="點一下立即同步">—</button>
+  </header>
+
+  <main class="layout">
+    <section class="card" aria-labelledby="inputTitle">
+      <h2 id="inputTitle">輸入資料 <span id="editingBadge" class="badge" hidden>修改中</span></h2>
+      <form id="form" autocomplete="off" novalidate>
+        <label class="field field-wide">
+          <span>工程名稱</span>
+          <input id="name" type="text" maxlength="100" enterkeyhint="next">
+        </label>
+        <label class="field"><span>總噸數</span>
+          <div class="input-unit"><input id="tons" inputmode="decimal" enterkeyhint="next"><em>噸</em></div></label>
+        <label class="field"><span>每噸單價</span>
+          <div class="input-unit"><input id="price" inputmode="decimal" enterkeyhint="next"><em>元/噸</em></div></label>
+        <label class="field"><span>台工時數</span>
+          <div class="input-unit"><input id="tw_hours" inputmode="decimal" enterkeyhint="next"><em>小時</em></div></label>
+        <label class="field"><span>外勞時數</span>
+          <div class="input-unit"><input id="fw_hours" inputmode="decimal" enterkeyhint="next"><em>小時</em></div></label>
+        <label class="field"><span>外勞每工價錢</span>
+          <div class="input-unit"><input id="fw_wage" inputmode="decimal" enterkeyhint="next"><em>元/工</em></div></label>
+        <label class="field"><span>外勞獎金</span>
+          <div class="input-unit"><input id="fw_bonus" inputmode="decimal" enterkeyhint="done"><em>元/噸</em></div></label>
+        <p class="hint">※ 一工 = 8 小時;時數可輸入小數(如 4.5)</p>
+        <p id="formError" class="error" role="alert" hidden></p>
+        <div class="buttons">
+          <button id="saveBtn" class="primary" type="submit">儲存紀錄</button>
+          <button id="clearBtn" type="button">清除</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="resultTitle">
+      <h2 id="resultTitle">計算結果</h2>
+      <div class="headline">
+        <div><span>工程總價</span><strong id="r_total" class="big blue">—</strong></div>
+        <div><span>台工每工金額</span><strong id="r_tw_per_day_big" class="big green">—</strong></div>
+      </div>
+      <div class="pairs">
+        <div class="col">
+          <h3>外勞</h3>
+          <dl>
+            <dt>外勞分到噸數</dt><dd id="r_fw_tons">—</dd>
+            <dt>外勞工數</dt><dd id="r_fw_days">—</dd>
+            <dt>外勞每小時金額</dt><dd id="r_fw_per_hour">—</dd>
+            <dt>外勞每工金額</dt><dd id="r_fw_per_day">—</dd>
+            <dt>外勞總費用</dt><dd id="r_fw_cost">—</dd>
+          </dl>
+        </div>
+        <div class="col">
+          <h3>台工</h3>
+          <dl>
+            <dt>台工分到噸數</dt><dd id="r_tw_tons">—</dd>
+            <dt>台工工數</dt><dd id="r_tw_days">—</dd>
+            <dt>台工每小時金額</dt><dd id="r_tw_per_hour">—</dd>
+            <dt>台工每工金額</dt><dd id="r_tw_per_day">—</dd>
+            <dt>台工總費用</dt><dd id="r_tw_cost">—</dd>
+          </dl>
+        </div>
+      </div>
+      <p id="r_fw_detail" class="hint"></p>
+      <h3 class="section">總工程計算</h3>
+      <dl class="totals">
+        <div><dt>總時數</dt><dd id="r_hours">—</dd></div>
+        <div><dt>每工產值</dt><dd id="r_per_day">—</dd></div>
+        <div><dt>每工噸數</dt><dd id="r_tons_per_day">—</dd></div>
+      </dl>
+      <details class="formula">
+        <summary>計算方式</summary>
+        <p>工數 = 時數 ÷ 8;噸數依工數比例分配<br>
+        外勞總費用 = 外勞工數 × 每工價錢 + 獎金(外勞分到噸數 × 每噸獎金)<br>
+        台工總費用 = 工程總價 − 外勞總費用<br>
+        每工金額 = 總費用 ÷ 工數;每小時金額 = 總費用 ÷ 時數</p>
+      </details>
+    </section>
+
+    <section class="card records" aria-labelledby="recordTitle">
+      <div class="records-head">
+        <h2 id="recordTitle">工程紀錄</h2>
+        <div class="records-tools">
+          <input id="search" type="search" placeholder="搜尋工程名稱" aria-label="搜尋工程名稱">
+          <button id="exportBtn" type="button">匯出 Excel</button>
+        </div>
+      </div>
+      <p class="hint">點一筆紀錄可以載入修改</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>工程名稱</th><th>噸數</th><th>單價</th><th>總價</th>
+              <th>外勞時數</th><th>台工時數</th><th>外勞總費用</th><th>台工總費用</th>
+              <th>外勞每工</th><th>台工每工</th><th>每工產值</th><th>每工噸數</th><th>儲存時間</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="recordRows"></tbody>
+        </table>
+      </div>
+      <p id="emptyMsg" class="empty">還沒有紀錄</p>
+    </section>
+  </main>
+
+  <dialog id="passDialog">
+    <form method="dialog" id="passForm">
+      <h2>輸入共用密碼</h2>
+      <p>輸入密碼後才能把紀錄同步到雲端。這台裝置會記住密碼。</p>
+      <input id="passInput" type="password" autocomplete="current-password" aria-label="共用密碼">
+      <p id="passError" class="error" role="alert" hidden></p>
+      <div class="buttons">
+        <button class="primary" type="submit" value="ok">確定</button>
+        <button type="button" id="passLater">先不要(只存在這台)</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

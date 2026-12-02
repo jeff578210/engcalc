@@ -1,0 +1,7 @@
+﻿{
+    "resourceGroup":  "engcalc-rg",
+    "location":  "eastasia",
+    "cosmos":  "engcalc-db-avsdhj",
+    "storage":  "engcalcstavsdhj",
+    "functionApp":  "engcalc-api-avsdhj"
+}
